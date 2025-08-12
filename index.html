@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>カケザンカプセル</title>
+    <style>
+  /* General styling for the whole page */
+/* ページ全体の基本的なスタイル */
+body {
+    background-color: #1a1a2e;
+    color: #ffffff;
+    display: flex;
+    /* MODIFICATION: Changed flex-direction to stack items vertically. */
+    /* 変更: アイテムを垂直に積むためにflex-directionを変更しました。 */
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    font-family: 'Arial', sans-serif;
+}
+
+/* The main container for the game */
+/* ゲームのメインコンテナ */
+#game-container {
+    width: 400px;
+    border: 3px solid #e94560;
+    border-radius: 10px;
+    background-color: #16213e;
+    padding: 15px;
+    box-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+    text-align: center;
+}
+
+/* MODIFICATION: The #game-title style has been removed. */
+/* 変更: #game-title のスタイルを削除しました。 */
+
+/* STYLES for High Score Board */
+/* ハイスコアボードのスタイル */
+#high-score-board {
+    background-color: #1a1a2e;
+    border: 2px solid #53a8b6;
+    border-radius: 8px;
+    padding: 8px 20px 12px 20px;
+    margin-bottom: 8px;
+}
+
+#high-score-board h3 {
+    margin: 0 0 10px 0;
+    color: #fca311;
+    font-size: 18px;
+}
+
+.score-entry {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 0;
+    max-width: 220px;
+    margin: 0 auto;
+    font-size: 16px;
+}
+
+/* The bar for score and level info */
+/* 情報バー */
+#info-bar {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 10px;
+    margin-bottom: 5px;
+}
+
+/* The main game area */
+/* メインのゲームエリア */
+#game-area {
+    width: 100%;
+    height: 420px;
+    background-color: #0f3460;
+    border: 2px solid #53a8b6;
+    border-radius: 5px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* The input box for player's answers */
+/* プレイヤーが答えを入力するボックス */
+#answer-input {
+    width: 100%;
+    padding: 15px;
+    margin-top: 10px;
+    box-sizing: border-box;
+    border: 2px solid #53a8b6;
+    border-radius: 5px;
+    background-color: #1a1a2e;
+    color: #ffffff;
+    font-size: 18px;
+    text-align: center;
+}
+
+#answer-input::placeholder {
+    color: #888888;
+}
+
+.capsule {
+    position: absolute;
+    color: #14213d;
+    padding: 10px 20px;
+    border-radius: 50px;
+    font-weight: bold;
+    font-size: 20px;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    white-space: nowrap;
+    transition: background-color 0.3s;
+    z-index: 1;
+}
+
+/* Style for the blinking animation */
+/* 点滅アニメーションのスタイル */
+.blinking {
+    animation: blink-animation 1.2s infinite;
+}
+
+@keyframes blink-animation {
+    50% {
+        opacity: 0.3;
+    }
+}
+
+#game-over-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(22, 33, 62, 0.85);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+#game-over-screen h1 {
+    color: #e94560;
+    font-size: 48px;
+    margin: 0;
+}
+
+#game-over-screen p {
+    font-size: 24px;
+    margin: 20px 0;
+}
+
+#restart-button {
+    padding: 15px 30px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #ffffff;
+    background-color: #53a8b6;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+#restart-button:hover {
+    background-color: #6ac0ce;
+}
+
+#game-over-screen.hidden {
+    display: none;
+}
+
+/* NEW: Style for the copyright footer. */
+/* 新規: コピーライトのフッターのスタイル。 */
+footer {
+    margin-top: 20px;
+    font-size: 12px;
+    color: #888888; /* A muted grey color */
+    text-align: center;
+}
+    </style>
+    <!-- MODIFICATION: Favicon changed to a pill emoji. -->
+    <!-- 変更: ファビコンをカプセルの絵文字に変更しました。 -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💊</text></svg>">
+</head>
+<body>
+
+    <div id="game-container">
+
+        <!-- MODIFICATION: The game title h1 element has been removed. -->
+        <!-- 変更: ゲームタイトルのh1要素を削除しました。 -->
+
+        <div id="high-score-board">
+            <h3>トップスコア</h3>
+            <div id="score-entries">
+                <p class="score-entry">
+                    <span class="score-label">🥇 金：</span>
+                    <span id="gold-score">0</span>
+                </p>
+                <p class="score-entry">
+                    <span class="score-label">🥈 銀：</span>
+                    <span id="silver-score">0</span>
+                </p>
+                <p class="score-entry">
+                    <span class="score-label">🥉 銅：</span>
+                    <span id="bronze-score">0</span>
+                </p>
+            </div>
+        </div>
+
+        <div id="info-bar">
+            <h2>スコア: <span id="score">0</span></h2>
+            <h2>レベル: <span id="level">1</span></h2>
+        </div>
+
+        <div id="game-area">
+            <div id="game-over-screen" class="hidden">
+                <h1>ゲームオーバー</h1>
+                <p>最終スコア: <span id="final-score">0</span></p>
+                <button id="restart-button">もう一度プレイ</button>
+            </div>
+        </div>
+        
+        <input type="text" id="answer-input" placeholder="答えを入力してエンターキーを押してね" autofocus>
+
+    </div>
+
+    <!-- NEW: Added the copyright footer. -->
+    <!-- 新規: コピーライトのフッターを追加しました。 -->
+    <footer>
+        © 2025 本郷小学校 古賀幸太 All Rights Reserved
+    </footer>
+
+    <script>
+  // --- English: Connect to HTML elements ---
+// --- 日本語: HTMLの要素とつなげる ---
+const gameArea = document.getElementById('game-area');
+const scoreDisplay = document.getElementById('score');
+const levelDisplay = document.getElementById('level');
+const answerInput = document.getElementById('answer-input');
+const gameOverScreen = document.getElementById('game-over-screen');
+const finalScoreDisplay = document.getElementById('final-score');
+const restartButton = document.getElementById('restart-button');
+
+const goldScoreDisplay = document.getElementById('gold-score');
+const silverScoreDisplay = document.getElementById('silver-score');
+const bronzeScoreDisplay = document.getElementById('bronze-score');
+
+// --- MODIFIED: Web Audio API Setup ---
+// --- 変更: Web Audio API の設定 ---
+// English: We create one AudioContext. It's like our main sound system for the game.
+// 日本語: AudioContextを一つ作ります。ゲーム全体のメインサウンドシステムのようなものです。
+const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+const levelSettings = {
+    1: { speed: 1.5, tables: [1, 2, 3], levelUpScore: 50 },
+    2: { speed: 1.8, tables: [4, 5, 6], levelUpScore: 120 },
+    3: { speed: 2.2, tables: [7, 8, 9], levelUpScore: 210 },
+    4: { speed: 2.5, tables: [10, 11, 12], levelUpScore: 320 },
+    5: { speed: 3, tables: [13, 14, 15], levelUpScore: Infinity }
+};
+
+const capsuleColors = [
+    '#ffbe0b', // Amber
+    '#fb5607', // Orange Pantone
+    '#ff006e', // Magenta Crayola
+    '#8338ec', // Blue Violet Color Wheel
+    '#3a86ff'  // Azure
+];
+
+let score;
+let level;
+let activeCapsules;
+let settledCapsules;
+let gameInterval;
+let capsuleCreationInterval;
+let highScores = [];
+
+// --- NEW: Sound Generation Functions ---
+// --- 新規: サウンド生成関数 ---
+
+// English: Plays the "Level Up" fanfare.
+// 日本語: 「レベルアップ」のファンファーレを再生します。
+function playLevelUpSound() {
+    if (!audioContext) return;
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+
+    oscillator.type = 'triangle'; // A softer, classic 8-bit sound
+    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+    const now = audioContext.currentTime;
+
+    // A rising arpeggio for a triumphant feel
+    oscillator.frequency.setValueAtTime(261.63, now); // C4
+    oscillator.frequency.setValueAtTime(329.63, now + 0.1); // E4
+    oscillator.frequency.setValueAtTime(392.00, now + 0.2); // G4
+    oscillator.frequency.setValueAtTime(523.25, now + 0.3); // C5
+
+    gainNode.gain.exponentialRampToValueAtTime(0.00001, now + 0.6);
+    oscillator.start(now);
+    oscillator.stop(now + 0.6);
+}
+
+// English: Plays the "Gold Capsule" sound effect.
+// 日本語: 「ゴールドカプセル」の効果音を再生します。
+function playGoldCapsuleSound() {
+    if (!audioContext) return;
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+
+    oscillator.type = 'sine'; // A pure, clean "ping" sound
+    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+    const now = audioContext.currentTime;
+    
+    // A high-pitched, short note
+    oscillator.frequency.setValueAtTime(1046.50, now); // C6
+
+    gainNode.gain.exponentialRampToValueAtTime(0.00001, now + 0.2);
+    oscillator.start(now);
+    oscillator.stop(now + 0.2);
+}
+
+// English: Plays the "Game Over" failure sound.
+// 日本語: 「ゲームオーバー」の失敗音を再生します。
+function playGameOverSound() {
+    if (!audioContext) return;
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    
+    oscillator.type = 'square'; // A harsh, very retro sound
+    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+    const now = audioContext.currentTime;
+
+    // A rapid, descending series of notes
+    let noteTime = now;
+    for (let i = 0; i < 8; i++) {
+        oscillator.frequency.setValueAtTime(220 - (i * 15), noteTime);
+        noteTime += 0.08;
+    }
+    
+    gainNode.gain.exponentialRampToValueAtTime(0.00001, now + 1);
+    oscillator.start(now);
+    oscillator.stop(now + 1);
+}
+
+function startGame() {
+    // English: Try to resume the audio context. This is needed because browsers block audio until a user clicks.
+    // 日本語: オーディオコンテキストを再開させます。ブラウザがユーザーのクリックまでオーディオをブロックするために必要です。
+    if (audioContext.state === 'suspended') {
+        audioContext.resume().catch(e => console.error("AudioContext resume failed:", e));
+    }
+
+    score = 0;
+    level = 1;
+    activeCapsules = [];
+    settledCapsules = [];
+    scoreDisplay.textContent = score;
+    levelDisplay.textContent = level;
+
+    const existingCapsules = gameArea.querySelectorAll('.capsule');
+    existingCapsules.forEach(capsule => capsule.remove());
+
+    gameOverScreen.classList.add('hidden');
+    answerInput.disabled = false;
+    answerInput.value = '';
+    answerInput.focus();
+
+    clearInterval(gameInterval);
+    clearInterval(capsuleCreationInterval);
+
+    createCapsule();
+    capsuleCreationInterval = setInterval(createCapsule, 5000 / levelSettings[level].speed);
+    gameInterval = setInterval(gameLoop, 50);
+}
+
+function gameLoop() {
+    for (let i = activeCapsules.length - 1; i >= 0; i--) {
+        const capsule = activeCapsules[i];
+        let topPosition = parseInt(capsule.element.style.top);
+        topPosition += levelSettings[level].speed;
+        capsule.element.style.top = `${topPosition}px`;
+
+        const capsuleRect = capsule.element.getBoundingClientRect();
+        const gameAreaRect = gameArea.getBoundingClientRect();
+
+        if (capsuleRect.bottom >= gameAreaRect.bottom) {
+            capsule.element.style.top = `${gameArea.offsetHeight - capsule.element.offsetHeight}px`;
+            settleCapsule(i);
+            continue;
+        }
+
+        let hasSettled = false;
+        for (const settled of settledCapsules) {
+            const settledRect = settled.element.getBoundingClientRect();
+            if (capsuleRect.bottom >= settledRect.top && isHorizontallyOverlapping(capsule, settled)) {
+                capsule.element.style.top = `${parseInt(settled.element.style.top) - capsule.element.offsetHeight}px`;
+                settleCapsule(i);
+                hasSettled = true;
+                break;
+            }
+        }
+        if (hasSettled) continue;
+    }
+}
+
+function isHorizontallyOverlapping(capsule1, capsule2) {
+    const rect1 = capsule1.element.getBoundingClientRect();
+    const rect2 = capsule2.element.getBoundingClientRect();
+    return rect1.left < rect2.right && rect1.right > rect2.left;
+}
+
+function settleCapsule(capsuleIndex) {
+    const capsuleToSettle = activeCapsules.splice(capsuleIndex, 1)[0];
+    if (!capsuleToSettle) return;
+    settledCapsules.push(capsuleToSettle);
+    capsuleToSettle.element.style.backgroundColor = '#6c757d';
+    capsuleToSettle.element.classList.remove('blinking');
+}
+
+function createCapsule() {
+    if (activeCapsules.length >= 4) { return; }
+    for (const settled of settledCapsules) {
+        if (parseInt(settled.element.style.top) < 50) {
+            gameOver();
+            return;
+        }
+    }
+    const tables = levelSettings[level].tables;
+    const num1 = tables[Math.floor(Math.random() * tables.length)];
+    const num2 = level <= 3 ? Math.floor(Math.random() * 9) + 1 : Math.floor(Math.random() * 12) + 1;
+    const newCapsule = {
+        element: document.createElement('div'),
+        answer: num1 * num2,
+        isGold: false
+    };
+    newCapsule.element.classList.add('capsule');
+    newCapsule.element.textContent = `${num1} × ${num2}`;
+
+    if (Math.random() < 0.05) {
+        newCapsule.isGold = true;
+        newCapsule.element.style.backgroundColor = '#FFD700';
+        newCapsule.element.classList.add('blinking');
+    } else {
+        const randomColor = capsuleColors[Math.floor(Math.random() * capsuleColors.length)];
+        newCapsule.element.style.backgroundColor = randomColor;
+    }
+
+    newCapsule.element.style.top = '-50px';
+    newCapsule.element.style.left = `${Math.floor(Math.random() * (gameArea.offsetWidth - 100))}px`;
+    activeCapsules.push(newCapsule);
+    gameArea.appendChild(newCapsule.element);
+}
+
+function checkAnswer(event) {
+    if (event.key !== 'Enter' || answerInput.value === '') return;
+    const playerAnswer = parseInt(answerInput.value);
+    let capsuleToPopIndex = -1, lowestPosition = -1;
+    for (let i = 0; i < activeCapsules.length; i++) {
+        if (activeCapsules[i].answer === playerAnswer) {
+            const topPos = parseInt(activeCapsules[i].element.style.top);
+            if (topPos > lowestPosition) {
+                lowestPosition = topPos;
+                capsuleToPopIndex = i;
+            }
+        }
+    }
+    if (capsuleToPopIndex !== -1) {
+        const poppedCapsule = activeCapsules[capsuleToPopIndex];
+
+        if (poppedCapsule.isGold) {
+            score += 20;
+            playGoldCapsuleSound(); // MODIFIED: Play generated sound
+        } else {
+            score += 10;
+        }
+        
+        scoreDisplay.textContent = score;
+        poppedCapsule.element.remove();
+        activeCapsules.splice(capsuleToPopIndex, 1);
+        checkLevelUp();
+    }
+    answerInput.value = '';
+}
+
+function checkLevelUp() {
+    if (level < 5 && score >= levelSettings[level].levelUpScore) {
+        level++;
+        levelDisplay.textContent = level;
+        playLevelUpSound(); // MODIFIED: Play generated sound
+        clearInterval(capsuleCreationInterval);
+        createCapsule();
+        capsuleCreationInterval = setInterval(createCapsule, 5000 / levelSettings[level].speed);
+    }
+}
+
+function gameOver() {
+    playGameOverSound(); // MODIFIED: Play generated sound
+    clearInterval(gameInterval);
+    clearInterval(capsuleCreationInterval);
+    finalScoreDisplay.textContent = score;
+    gameOverScreen.classList.remove('hidden');
+    answerInput.disabled = true;
+    saveHighScore(score);
+}
+
+function loadHighScores() {
+    const storedScores = localStorage.getItem('multiplicationCapsulesHighScores');
+    highScores = storedScores ? JSON.parse(storedScores) : [0, 0, 0];
+    displayHighScores();
+}
+
+function displayHighScores() {
+    goldScoreDisplay.textContent = highScores[0] || 0;
+    silverScoreDisplay.textContent = highScores[1] || 0;
+    bronzeScoreDisplay.textContent = highScores[2] || 0;
+}
+
+function saveHighScore(newScore) {
+    highScores.push(newScore);
+    highScores.sort((a, b) => b - a);
+    highScores = highScores.slice(0, 3);
+    localStorage.setItem('multiplicationCapsulesHighScores', JSON.stringify(highScores));
+    displayHighScores();
+}
+
+answerInput.addEventListener('keydown', checkAnswer);
+restartButton.addEventListener('click', startGame);
+
+window.addEventListener('DOMContentLoaded', () => {
+    loadHighScores();
+    // English: The game now starts without needing to preload sounds.
+    // 日本語: これで、サウンドを事前に読み込む必要なくゲームが開始されます。
+    startGame();
+});
+    </script>
+
+</body>
+</html>
